@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pinterest Preview Tool</title>
+  <style>
+    body {
+      background: #f4f4f4;
+      font-family: sans-serif;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 500px;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0px 5px 15px rgba(0,0,0,0.1);
+    }
+    input {
+      width: 100%;
+      padding: 14px;
+      margin-top: 10px;
+      border-radius: 10px;
+      border: 2px solid #ccc;
+      font-size: 15px;
+    }
+    button {
+      margin-top: 15px;
+      padding: 14px;
+      width: 100%;
+      background: #e60023;
+      color: white;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #cc001d;
+    }
+    .preview {
+      margin-top: 20px;
+      text-align: center;
+    }
+    img, video {
+      width: 100%;
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Pinterest Preview</h2>
+    <p>Tempel link pin Pinterest di bawah ini:</p>
+
+    <!-- INPUT MUNCUL -->
+    <input id="pinUrl" placeholder="https://www.pinterest.com/pin/xxxxxx" />
+
+    <button onclick="fetchPreview()">Tampilkan</button>
+
+    <div id="result" class="preview"></div>
+  </div>
+
+
+<script>
+function fetchPreview() {
+  const url = document.getElementById("pinUrl").value.trim();
+  const result = document.getElementById("result");
+
+  if (!url) {
+    result.innerHTML = "<p style='color:red'>⛔ Link tidak boleh kosong.</p>";
+    return;
+  }
+
+  const api = `https://api.pinterest.com/v1/urls/oembed/?url=${encodeURIComponent(url)}`;
+
+  result.innerHTML = "<p>⌛ Mengambil data...</p>";
+
+  fetch(api)
+    .then(res => res.json())
+    .then(data => {
+      let html = `
+        <h3>${data.title || "Konten Pinterest"}</h3>
+        <p><b>Tipe:</b> ${data.type}</p>
+      `;
+
+      if (data.thumbnail_url) {
+        if (data.type === "video") {
+          html += `<video src="${data.thumbnail_url}" controls></video>`;
+        } else {
+          html += `<img src="${data.thumbnail_url}">`;
+        }
+      }
+
+      html += `
+      <br><a href="${url}" target="_blank">
+        <button style='background:black'>Buka di Pinterest</button>
+      </a>`;
+
+      result.innerHTML = html;
+    })
+    .catch(err => {
+      result.innerHTML = `<p style="color:red;">❌ Gagal mengambil data.<br>Pastikan link valid.</p>`;
+      console.error(err);
+    });
+}
+</script>
+
+</body>
+</html>
